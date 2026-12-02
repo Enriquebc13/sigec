@@ -12,6 +12,10 @@ import { UsersModule } from 'src/modules/users/users.module';
 import type { IUserRepository } from 'src/modules/users/domain/interfaces/user.repository.interface';
 import { JwtAuthGuard } from './infrastructure/guards/jwt-auth.guard';
 import { RolesGuard } from './infrastructure/guards/roles.guard';
+import { PasswordResetController } from './infrastructure/controllers/password-reset.controller';
+import { ResetPasswordUseCase } from './application/use-cases/reset-password.use-case';
+import { ChangePasswordUseCase } from './application/use-cases/change-password.use-case';
+import { AttemptLimiter } from './application/services/attempt-limiter';
 
 @Module({
   imports: [
@@ -30,12 +34,15 @@ import { RolesGuard } from './infrastructure/guards/roles.guard';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, PasswordResetController],
   providers: [
     LocalStrategy,
     JwtStrategy,
     JwtAuthGuard,
     RolesGuard,
+    AttemptLimiter,
+    ResetPasswordUseCase,
+    ChangePasswordUseCase,
     {
       provide: LoginUseCase,
       useFactory: (
