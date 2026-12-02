@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+# Database data (docker volumes)
+/db_data
+
 # Logs
 logs
 *.log
@@ -41,6 +44,7 @@ lerna-debug.log*
 .env.test.local
 .env.production.local
 .env.local
+.env.production
 
 # temp directory
 .temp

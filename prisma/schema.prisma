@@ -1,13 +1,142 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  lastname  String
+  email     String    @unique
+  password  String
+  role      Role
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  properties     Property[]
+  requests       Request[]
+  requestHistory RequestHistory[]
+
+  @@map("user")
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  RESERVED
+  RENTED
+  UNAVAILABLE
+}
+
+enum PropertyType {
+  LOCAL
+  OFFICE
+  WAREHOUSE
+}
+
+model Property {
+  id              String         @id @default(cuid())
+  title           String
+  description     String?
+  price           Decimal        @db.Decimal(10, 2)
+  maintenanceCost Decimal?       @db.Decimal(10, 2)
+  dimensions      String?
+  floor           Int?
+  type            PropertyType
+  status          PropertyStatus @default(AVAILABLE)
+  amenities       String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime?      @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  address Address?
+  images  Image[]
+
+  requests Request[]
+
+  @@map("property")
+}
+
+model Address {
+  id      String @id @default(cuid())
+  street  String
+  city    String
+  state   String
+  zipCode String
+
+  propertyId String   @unique
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("address")
+}
+
+model Image {
+  id        String    @id @default(cuid())
+  url       String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@map("image")
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Request {
+  id        String        @id @default(cuid())
+  telefono  String
+  status    RequestStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id])
+
+  history RequestHistory[]
+
+  @@map("request")
+}
+
+enum RequestAction {
+  CREATED
+  APPROVED
+  REJECTED
+  UPDATED
+}
+
+model RequestHistory {
+  id        String        @id @default(cuid())
+  action    RequestAction
+  changedAt DateTime      @default(now())
+
+  requestId String
+  request   Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User @relation(fields: [userId], references: [id])
+
+  @@map("requesthistory")
 }
